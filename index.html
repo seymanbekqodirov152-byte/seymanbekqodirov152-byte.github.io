@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Super Clock</title>
+<style>
+  body {
+    background: #111;
+    color: #0f0;
+    font-family: Arial;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+  .box {
+    background: #000;
+    padding: 20px;
+    border-radius: 15px;
+    width: 300px;
+    text-align: center;
+    box-shadow: 0 0 20px #0f0;
+  }
+  .time {
+    font-size: 40px;
+  }
+  button, input {
+    margin: 5px;
+    padding: 5px;
+    font-size: 16px;
+  }
+</style>
+</head>
+
+<body>
+<div class="box">
+  <div id="date"></div>
+  <div class="time" id="clock">00:00:00</div>
+
+  <h3>⏱ Sekundomer</h3>
+  <div id="stopwatch">00:00</div>
+  <button onclick="startSW()">Start</button>
+  <button onclick="stopSW()">Stop</button>
+  <button onclick="resetSW()">Reset</button>
+
+  <h3>⏰ Budilnik</h3>
+  <input type="time" id="alarmTime">
+  <br>
+  <button onclick="setAlarm()">Set</button>
+  <button onclick="stopAlarm()">STOP ALARM</button>
+</div>
+
+<script>
+  const sound = new Audio(
+    "https://actions.google.com/sounds/v1/alarms/alarm_clock.ogg"
+  );
+
+  let alarm = null;
+
+  function updateClock() {
+    const now = new Date();
+    document.getElementById("clock").innerText =
+      now.toLocaleTimeString();
+    document.getElementById("date").innerText =
+      now.toDateString();
+
+    if (
+      alarm &&
+      now.toLocaleTimeString().slice(0,5) === alarm
+    ) {
+      sound.loop = true;
+      sound.play();
+    }
+  }
+  setInterval(updateClock, 1000);
+
+  // ⏰ Budilnik
+  function setAlarm() {
+    alarm = document.getElementById("alarmTime").value;
+    alert("Budilnik qo‘yildi: " + alarm);
+  }
+
+  function stopAlarm() {
+    sound.pause();
+    sound.currentTime = 0;
+    alarm = null;
+    alert("Budilnik o‘chirildi 🔕");
+  }
+
+  // ⏱ Sekundomer
+  let sw = 0, swInt;
+  function startSW() {
+    swInt = setInterval(() => {
+      sw++;
+      let m = String(Math.floor(sw/60)).padStart(2,"0");
+      let s = String(sw%60).padStart(2,"0");
+      document.getElementById("stopwatch").innerText = m+":"+s;
+    },1000);
+  }
+  function stopSW() {
+    clearInterval(swInt);
+  }
+  function resetSW() {
+    sw = 0;
+    document.getElementById("stopwatch").innerText = "00:00";
+  }
+</script>
+</body>
+</html>
+
